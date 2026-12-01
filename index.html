@@ -1,0 +1,1766 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Student Notes</title>
+<!-- Fonts from Google Fonts (open source licenses, see fonts.google.com) -->
+<link rel="stylesheet" crossorigin="anonymous" href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;700&family=Courier+Prime:ital,wght@0,400;0,700;1,400;1,700&family=Dancing+Script:wght@400;700&family=Indie+Flower&family=Nunito:ital,wght@0,400;0,700;1,400;1,700&family=Pacifico&family=Patrick+Hand&family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=Poppins:ital,wght@0,400;0,700;1,400;1,700&family=Quicksand:wght@400;700&display=swap">
+<link rel="stylesheet" crossorigin="anonymous" href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Architects+Daughter&family=Baloo+2&family=Bebas+Neue&family=Chewy&family=Comfortaa&family=Cormorant+Garamond&family=EB+Garamond&family=Fredoka&family=Gaegu&family=Gochi+Hand&family=Great+Vibes&family=Handlee&family=Itim&family=Kalam&family=Libre+Baskerville&family=Lobster&family=Parisienne&family=Pixelify+Sans&family=Sacramento&family=Satisfy&family=Shadows+Into+Light&family=Special+Elite&family=Sue+Ellen+Francisco&family=VT323&display=swap">
+<style>
+:root{--bg:#f2f2f7;--card:#fff;--text:#111;--sub:#6e6e73;--line:#d9d9de;--accent:#b97a00;--danger:#d70015}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#000;--card:#1c1c1e;--text:#fff;--sub:#98989f;--line:#38383a;--accent:#ffd60a;--danger:#ff453a}}
+:root[data-theme=dark]{--bg:#000;--card:#1c1c1e;--text:#fff;--sub:#98989f;--line:#38383a;--accent:#ffd60a;--danger:#ff453a;color-scheme:dark}
+:root[data-theme=light]{color-scheme:light}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text)}
+main{max-width:640px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) 16px 110px}
+main>header{min-height:44px}
+header{display:flex;justify-content:space-between;align-items:center;min-height:32px}
+h1{font-size:34px;margin:4px 0 12px}
+h2{font-size:13px;color:var(--sub);text-transform:uppercase;margin:18px 12px 6px}
+button{font:inherit;background:none;border:0;color:var(--accent);cursor:pointer}
+input,textarea,select{font:inherit;font-size:17px;color:var(--text);background:var(--card);border:0;width:100%}
+#search{padding:10px 14px;border-radius:12px}
+.group{background:var(--card);border-radius:14px;overflow:hidden}
+.row{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:12px 16px;color:var(--text);border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row div{min-width:0;flex:1}
+.row b,.row small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row small{color:var(--sub);margin-top:2px}
+.bar{width:5px;align-self:stretch;border-radius:3px}
+.empty{text-align:center;color:var(--sub);padding:36px 12px}
+.fab{position:fixed;right:max(20px,calc(50% - 300px));bottom:calc(24px + env(safe-area-inset-bottom));width:56px;height:56px;border-radius:50%;background:var(--accent);color:var(--bg);font-size:30px;box-shadow:0 4px 14px #0004}
+#menuBtn{position:fixed;top:calc(10px + env(safe-area-inset-top));left:max(12px,calc(50% - 308px));width:44px;height:44px;font-size:26px;z-index:3}
+#overlay{position:fixed;inset:0;background:#0003;z-index:3}
+nav{max-height:80vh;overflow-y:auto!important;position:fixed;top:calc(58px + env(safe-area-inset-top));left:max(16px,calc(50% - 304px));width:220px;background:var(--card);border-radius:14px;overflow:hidden;box-shadow:0 8px 30px #0005;z-index:4}
+nav button{display:block;width:100%;padding:14px 16px;text-align:left;color:var(--text);border-bottom:1px solid var(--line)}
+nav button:last-child{border-bottom:0}
+nav button.on{color:var(--accent);font-weight:700}
+.days{display:flex;gap:4px;background:var(--line);padding:3px;border-radius:12px}
+.days button{flex:1;padding:7px 0;border-radius:9px;color:var(--text);font-size:14px}
+.days button.on{background:var(--card);font-weight:700}
+.days button.today{color:var(--accent)}
+.sheet{position:fixed;inset:0;background:var(--bg);overflow-y:auto;z-index:5}
+#body{min-height:65vh;resize:none;background:transparent;line-height:1.5;outline:0}
+#title{background:transparent;font-size:26px;font-weight:700;margin:12px 0;outline:0}
+label.row{justify-content:space-between}
+label.row span{flex:0 0 80px}
+label.row input,label.row select{flex:1;min-width:0}
+.wide{width:100%;padding:13px;background:var(--card);border-radius:12px;margin-top:16px}
+.danger{color:var(--danger)}
+.chips{display:flex;gap:8px;overflow-x:auto;margin-top:12px}
+.chips button{white-space:nowrap;padding:6px 14px;border-radius:20px;background:var(--card);color:var(--text)}
+.chips button.on{background:var(--accent);color:var(--bg)}
+.line{display:flex;align-items:center;background:var(--card);border-bottom:1px solid var(--line)}
+.line .row{border:0}
+.line input,.check input{width:22px;height:22px;flex:none;margin-left:16px;accent-color:var(--accent)}
+.late small{color:var(--danger)}
+.done b{text-decoration:line-through;color:var(--sub)}
+#folder{padding:9px 14px;border-radius:10px;margin-top:8px}
+.tools{display:flex;gap:20px;padding:12px 4px}
+#preview{min-height:50vh;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.check{display:flex;gap:10px;align-items:center}
+.check input{margin:0}
+#lock{z-index:10}
+#lock{background:#fff;color:#111;color-scheme:light}
+#lock main{min-height:100%;max-width:360px;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px 16px}
+#lock form{width:100%}
+#lock .icon{font-size:34px}
+#lockText{font-size:20px;margin-top:8px}
+#lockHint{font-size:14px;opacity:.75;min-height:40px;margin-top:6px}
+#dots{display:flex;justify-content:center;gap:12px;height:14px;margin-top:10px}
+#dots i{width:13px;height:13px;border-radius:50%;border:1.5px solid #111}
+#dots i.on{background:#111}
+#lockError{min-height:24px;margin:10px 0;color:#c00018;font-size:15px}
+#pad{display:grid;grid-template-columns:repeat(3,76px);gap:14px 24px;justify-content:center}
+#pad button{width:76px;height:76px;border-radius:50%;background:#eeeef2;color:#111;font-size:32px;touch-action:manipulation;user-select:none}
+#pad button:active{background:#d1d1d8}
+#pad button.plain{background:none;font-size:24px}
+#pad button:disabled{opacity:.3}
+#forgot{color:#444;opacity:.75;font-size:14px;margin-top:20px;padding:10px}
+#dialog{position:fixed;inset:0;background:#0007;z-index:20;display:flex;align-items:center;justify-content:center;padding:24px}
+#dialog>div{background:var(--card);color:var(--text);border-radius:16px;max-width:300px;width:100%;text-align:center;overflow:hidden}
+#dialog p{padding:20px 16px}
+#dialog button{width:50%;padding:13px;border-top:1px solid var(--line)}
+#dialog button:only-of-type,#dialog button.solo{width:100%}
+.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none;vertical-align:middle}
+nav button{display:flex!important;gap:12px;align-items:center}
+#lock .icon .ic{width:40px;height:40px}
+#pad .ic{width:28px;height:28px}
+.toolbar{position:sticky;top:0;display:flex;gap:6px;padding:8px 0;background:var(--bg);z-index:2}
+.toolbar button{min-width:46px;height:40px;padding:0 10px;border-radius:10px;background:var(--card);display:flex;align-items:center;justify-content:center}
+#noteDate{text-align:center;color:var(--sub);font-size:13px;margin:6px 0}
+#body{min-height:65vh;outline:0;font-size:17px;line-height:1.55;overflow-wrap:anywhere;padding-bottom:40vh;caret-color:var(--accent)}
+#body>:first-child{font-size:26px;font-weight:700;line-height:1.3;margin-bottom:6px}
+#body.blank>:first-child::before{content:"Title";color:var(--sub);opacity:.6;float:left;width:0;white-space:nowrap}
+#body ul{padding-left:24px}
+#body ul.checklist{list-style:none;padding-left:0}
+.checklist li{position:relative;padding:3px 0 3px 36px;min-height:32px}
+.checklist li::before{content:"";position:absolute;left:3px;top:6px;width:21px;height:21px;border-radius:50%;border:2px solid var(--sub)}
+.checklist li.done{color:var(--sub)}
+.checklist li.done::before{background:var(--accent);border-color:var(--accent);box-shadow:inset 0 0 0 3px var(--bg)}
+#avatar{width:110px;height:110px;border-radius:50%;margin:0 auto 10px;background:var(--line) center/cover;display:flex;align-items:center;justify-content:center;color:var(--sub)}
+#avatar .ic{width:56px;height:56px}
+#bgPicker{display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px}
+#bgPicker button{flex:none;padding:8px 14px;border-radius:10px;border:2px solid transparent;color:var(--text);background-color:var(--card)}
+#bgPicker button.on{border-color:var(--accent)}
+[data-bg=lined]{background-image:repeating-linear-gradient(transparent 0 31px,#8885 31px 32px)}
+[data-bg=grid]{background-image:linear-gradient(#8883 1px,transparent 1px),linear-gradient(90deg,#8883 1px,transparent 1px);background-size:24px 24px}
+[data-bg=dots]{background-image:radial-gradient(#8888 1.3px,transparent 1.6px);background-size:20px 20px}
+#editor[data-bg],#bgPicker [data-bg]{background-attachment:local}
+[data-bg=yellow]{background-image:linear-gradient(#ffd60a38,#ffd60a38)}
+[data-bg=pink]{background-image:linear-gradient(#ff5c9a30,#ff5c9a30)}
+[data-bg=blue]{background-image:linear-gradient(#32a0ff30,#32a0ff30)}
+[data-bg=green]{background-image:linear-gradient(#30c85a30,#30c85a30)}
+/* App button colors that match a Premium theme */
+:root[data-accent]{--accent:var(--al)}
+@media (prefers-color-scheme:dark){:root[data-accent]:not([data-theme=light]){--accent:var(--ad)}}
+:root[data-accent][data-theme=dark]{--accent:var(--ad)}
+:root[data-accent=green]{--al:#4d7234;--ad:#a9cf8b}
+:root[data-accent=pink]{--al:#b83268;--ad:#ff9cc0}
+:root[data-accent=yellow]{--al:#8a6500;--ad:#ffd84d}
+:root[data-accent=purple]{--al:#6b3fa0;--ad:#c7a6f5}
+:root[data-accent=blue]{--al:#2f5f93;--ad:#93bef0}
+#bgPicker .art{width:72px;height:128px;padding:0;position:relative;background-size:cover}
+#bgPicker .art span{position:absolute;left:3px;right:3px;bottom:3px;background:#fffe;color:#111;border-radius:6px;font-size:11px;padding:2px}
+#adjustBtn{width:100%;padding:9px;background:var(--card);border-radius:10px;margin-top:8px}
+/* A note with a picture background: the writing sits in a box on top of the art */
+#editor.art main{padding-bottom:12px}
+#editor.art #stage{position:relative;margin:0 auto;background:#fff center/cover no-repeat;border-radius:14px;overflow:hidden;box-shadow:0 2px 12px #0003}
+#editor.art #paper{display:none}
+#layer{display:none}
+#editor.art #layer{display:block;position:absolute;inset:0}
+.tbox{position:absolute;transform-origin:center}
+.tx{overflow-y:auto;overflow-wrap:anywhere;padding:2px 4px;outline:0;border-radius:8px;min-height:1.4em;caret-color:#0a6cff}
+.tbox.on{outline:2px dashed #0a6cff;z-index:2}
+.tbox.on:not(.typing){touch-action:none;cursor:move;user-select:none;-webkit-user-select:none}
+.tbox.on:not(.typing) .tx{overflow:hidden;pointer-events:none}
+.tbox.typing{outline-style:solid}
+.handle{display:none;position:absolute;width:30px;height:30px;border-radius:50%;background:#0a6cff;border:3px solid #fff;box-shadow:0 1px 5px #0006;touch-action:none;color:#fff;font:700 15px/24px sans-serif;text-align:center}
+.tbox.on:not(.typing) .handle{display:block}
+.handle.scale{right:-15px;bottom:-15px;cursor:nwse-resize}
+.handle.wide-h{right:-9px;top:calc(50% - 17px);width:18px;height:34px;border-radius:9px}
+.handle.turn{left:calc(50% - 15px);top:-44px;cursor:grab}
+.tx>:first-child{font-weight:inherit}
+.tx ul{padding-left:1.4em}
+.tx ul.checklist{list-style:none;padding-left:0}
+.tx .checklist li{padding:0 0 0 1.8em;min-height:0}
+.tx .checklist li::before{width:1em;height:1em;top:.2em;left:.2em;border-color:currentColor;box-shadow:none;opacity:.7}
+.tx .checklist li.done{color:inherit;opacity:.55}
+.tx .checklist li.done::before{background:currentColor;box-shadow:inset 0 0 0 2px #fff}
+.toolbar{flex-wrap:wrap}
+#addText{font-weight:700;padding:0 14px}
+#noteFont{padding:9px 14px;border-radius:10px;margin-top:8px}
+#editor.has-box main{padding-bottom:300px}
+#textPanel{position:fixed;left:0;right:0;bottom:0;max-width:640px;margin:0 auto;max-height:42vh;overflow-y:auto;background:var(--card);border-radius:18px 18px 0 0;box-shadow:0 -4px 20px #0004;padding:10px 14px calc(10px + env(safe-area-inset-bottom));z-index:6;display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;font-size:13px}
+#textPanel .btns{grid-column:1/-1;display:flex;gap:6px}
+#textPanel button{flex:1;padding:9px 4px;border-radius:10px;background:var(--bg)}
+#textPanel button.on{background:var(--accent);color:var(--bg)}
+#textPanel input[type=range]{background:transparent;accent-color:var(--accent)}
+#textPanel select{padding:7px;background:var(--bg);border-radius:10px}
+#textPanel input[type=color]{height:32px}
+#deviceId{display:block;font-size:19px;user-select:all}
+#code{padding:12px;border-radius:12px;margin-top:12px;min-height:80px;resize:none}
+a.wide{display:block;text-align:center;color:var(--accent);text-decoration:none}
+.toolbar{gap:4px}
+.toolbar button{min-width:36px;padding:0 8px}
+.stepper{display:flex;gap:4px}
+#textPanel .stepper button{flex:none;width:40px;font-size:20px;padding:4px 0}
+#textPanel .stepper input{flex:1;min-width:0;text-align:center;background:var(--bg);border-radius:10px;font-size:17px}
+#colorPicker{background:var(--card);border-radius:12px;padding:8px 10px;margin-bottom:8px}
+#colorPicker div{display:flex;gap:8px;align-items:center;overflow-x:auto;padding:4px 0}
+#colorPicker small{flex:none;width:62px;color:var(--sub)}
+#colorPicker .dot{flex:none;width:30px;height:30px;border-radius:50%;border:1px solid #8888}
+#colorPicker .none{width:auto;border-radius:15px;padding:0 10px;font-size:13px;color:var(--text)}
+#colorPicker .custom{flex:none;white-space:nowrap;font-size:13px;color:var(--text);border:1px solid #8888;border-radius:15px;padding:4px 10px}
+#customColor,#bgColor{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+/* Highlighted words stay readable in dark mode */
+#body [style*="background-color: rgb("],.tx [style*="background-color: rgb("]{color:#222}
+#comboPicker{background:var(--card);border-radius:12px;padding:8px;margin-bottom:8px;max-height:45vh;overflow-y:auto;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#comboPicker button{background:var(--bg);color:var(--text);border-radius:10px;padding:8px 4px;line-height:1.4;overflow:hidden}
+#comboPicker button.on{outline:2px solid var(--accent)}
+#comboPicker span,#comboPicker small{display:block}
+#comboPicker small{color:var(--sub);font-size:11px}
+#comboPicker .back{grid-column:1/-1;color:var(--accent)}
+#body.combo>:first-child{font-family:var(--title-font)}
+#aboutView .plan img{display:block;width:100%;max-width:260px;margin:0 auto 10px;border-radius:18px;border:1px solid var(--line)}
+#aboutView ul{padding-left:20px}
+#aboutView li{margin:4px 0}
+.example{background:var(--card);border-radius:14px;padding:12px 16px;margin-top:8px;text-align:center;overflow-wrap:anywhere}
+.example div{line-height:1.5}
+.example small{display:block;color:var(--sub);font-size:12px;margin-top:4px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+
+<section class="sheet" id="lock">
+  <main>
+    <form id="lockForm">
+      <div class="icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div>
+      <p id="lockText" aria-live="polite"></p>
+      <p id="lockHint"></p>
+      <div id="dots" aria-hidden="true"></div>
+      <p id="lockError" role="alert"></p>
+      <div id="pad"></div>
+      <button type="button" id="forgot">Forgot passcode?</button>
+    </form>
+  </main>
+</section>
+
+<button id="menuBtn" aria-label="Menu" aria-expanded="false">☰</button>
+<div id="overlay" hidden></div>
+<nav id="menu" hidden>
+  <button data-tab="profile"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.5 3.500-7 8-7s8 2.500 8 7"/></svg>Profile</button>
+  <button data-tab="premium"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.700 5.800 6.300.7-4.700 4.300 1.300 6.200-5.600-3.200L6.400 20l1.300-6.200L3 9.500l6.300-.7z"/></svg>Premium</button>
+  <button data-tab="today"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg>Today</button>
+  <button data-tab="notes"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4"/></svg>Notes</button>
+  <button data-tab="sched"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Schedule</button>
+  <button data-tab="tasks"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg>Assignments</button>
+  <button data-tab="exams"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>Exams</button>
+  <button data-tab="about"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.500h.01"/></svg>About</button>
+  <button data-tab="trash"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>Recently Deleted</button>
+  <button id="themeBtn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" style="fill:currentColor"/></svg><span id="themeText"></span></button>
+  <button id="lockBtn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Lock now</button>
+</nav>
+
+<main id="todayView" hidden><header></header><h1>Today</h1><div id="todayList"></div></main>
+<main id="tasksView" hidden><header></header><h1>Assignments</h1><div id="taskList"></div><button class="fab" id="addTask" aria-label="Add assignment">+</button></main>
+<main id="examsView" hidden><header></header><h1>Exams</h1><div id="examList"></div><button class="fab" id="addExam" aria-label="Add exam">+</button></main>
+<main id="trashView" hidden><header></header><h1>Recently Deleted</h1><p style="color:var(--sub)">Notes are removed after 30 days. Tap one to recover or delete it.</p><div id="trashList"></div></main>
+
+<main id="profileView" hidden><header></header><h1>Profile</h1>
+  <div id="avatar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.5 3.500-7 8-7s8 2.500 8 7"/></svg></div>
+  <p style="text-align:center"><button id="photoBtn">Change photo</button> &nbsp; <button id="removePhoto" class="danger">Remove</button></p>
+  <input type="file" id="photoFile" accept="image/*" hidden>
+  <form id="profileForm">
+    <div class="group" style="margin-top:14px">
+      <label class="row"><span>Name</span><input name="fullname" placeholder="Your name" maxlength="60"></label>
+      <label class="row"><span>Section</span><input name="grade" placeholder="Grade and section" maxlength="60"></label>
+      <label class="row"><span>School</span><input name="school" placeholder="Your school" maxlength="80"></label>
+    </div>
+    <button class="wide">Save profile</button>
+  </form>
+</main>
+
+<main id="premiumView" hidden><header></header><h1>Premium</h1>
+  <div class="group plan"><b id="planState"></b><div>Premium includes 12 themed backgrounds, your own photo as a background, all 35 fonts, custom colors, the highlighter, font combos, and app colors that match your theme.</div></div>
+  <div id="unlockArea">
+    <div class="group plan" style="margin-top:14px">Your device ID<b id="deviceId"></b><button id="copyId">Copy ID</button></div>
+    <textarea id="code" placeholder="Paste your unlock code here" aria-label="Unlock code" autocomplete="off" spellcheck="false"></textarea>
+    <button class="wide" id="redeem">Unlock Premium</button>
+    <h2>Get your code on Telegram</h2>
+    <a class="wide" href="https://t.me/airamstlaurent" target="_blank" rel="noopener">@airamstlaurent</a>
+    <a class="wide" href="https://t.me/mariasrvs" target="_blank" rel="noopener">@mariasrvs</a>
+  </div>
+  <button class="wide" id="resetColor">Use default app color</button>
+  <p class="empty">More background themes and features are coming soon!</p>
+</main>
+
+<main id="aboutView" hidden><header></header><h1>About</h1>
+<div class="group plan"><b>Student Notes</b><div>A notes app and planner for students. Keep your notes, class schedule, assignments and exams in one place. Tap the menu button at the top left to move between pages.</div></div>
+<h2>Passcode</h2><div class="group plan"><img data-shot="lock" alt="White passcode screen with number buttons"><ul><li>The first time, enter 6 to 12 digits, tap the check button, then enter them again.</li><li>Tap <b>Lock now</b> in the menu to lock the app. It also locks when you reload, or return after more than a minute away.</li><li><b>A forgotten passcode cannot be recovered.</b> Resetting it erases your notes and planner on this device.</li></ul></div>
+<h2>Notes</h2><div class="group plan"><img data-shot="note" alt="A note with a title, bold text and a checklist"><ul><li>Tap <b>+</b> for a new note. The first line is the title.</li><li>Use the buttons for <b>bold</b>, italic, bullets, checklists and undo. Tap a checklist circle to tick it.</li><li>Tap <b>A</b> to color words. Tap <b>Aa</b> for font combos.</li><li>Add a subject folder, search your notes, or pin important ones.</li><li>Deleted notes can be recovered from <b>Recently Deleted</b> for 30 days.</li></ul></div>
+<h2>Backgrounds</h2><div class="group plan"><img data-shot="themed" alt="A note on a themed background"><ul><li>Open a note and tap the picture button.</li><li>Free: plain, lined, grid, dots and four colors.</li><li>Premium: 12 themed backgrounds, a custom color or your own photo.</li></ul></div>
+<h2>Text boxes (themed and photo notes)</h2><div class="group plan"><img data-shot="boxes" alt="A selected text box with its style controls"><ul><li>Tap <b>+ Add text</b> and type. Tap an empty spot when done.</li><li>Tap a box once to select it, then tap again to edit the words.</li><li>Drag to move it. Use the corner circle to resize, the side handle for width and the top circle to rotate.</li><li>Choose the font, text color and alignment. Type the text size, or tap minus and plus.</li><li>Under <b>Box color</b>, pick a color, then set its <b>roundness</b> and <b>transparency</b>. <b>Show box</b> turns it on or off.</li></ul></div>
+<h2>Font combo examples</h2><div class="group plan">Open a note, tap <b>Aa</b> and choose a combo. Simple and Clean are free on regular notes. The others need Premium.</div><div id="comboExamples"></div>
+<h2>Today tab</h2><div class="group plan"><img data-shot="today" alt="Today page with the next class, tasks due and next exam"><ul><li>Shows your current or next class, overdue work, tasks due within 7 days and your next exam.</li><li>Add your name in <b>Profile</b> to see a greeting.</li></ul></div>
+<h2>Notes tab</h2><div class="group plan"><img data-shot="list" alt="A list of notes with a pinned note and subject folders"><ul><li>Tap <b>+</b> to write a note, or tap a note to open it.</li><li>Search your notes or filter them by subject folder. Pinned notes stay at the top.</li></ul></div>
+<h2>Schedule tab</h2><div class="group plan"><img data-shot="schedule" alt="A class schedule with two classes"><ul><li>Tap <b>+</b> to add a class, or tap a class to edit it.</li><li>Switch between <b>Day</b> and <b>Week</b>.</li></ul></div>
+<h2>Assignments tab</h2><div class="group plan"><img data-shot="tasks" alt="A list of assignments with due dates"><ul><li>Tap <b>+</b> to add work and its due date.</li><li>Tick it when finished. Late work shows in red.</li></ul></div>
+<h2>Exams tab</h2><div class="group plan"><img data-shot="exams" alt="A list of exams with countdowns"><ul><li>Tap <b>+</b> to add an exam and see how many days are left.</li></ul></div>
+<h2>Recently Deleted tab</h2><div class="group plan"><img data-shot="trash" alt="A deleted note waiting to be recovered"><ul><li>Deleted notes stay for 30 days.</li><li>Tap a note, then tap <b>OK</b> to recover it. To delete it forever, tap <b>Cancel</b>, then <b>OK</b> on the next question.</li></ul></div>
+<h2>Profile tab</h2><div class="group plan"><img data-shot="profile" alt="Profile page with a sample student"><ul><li>Add your photo, name, section and school, then tap <b>Save profile</b>.</li></ul></div>
+<h2>Theme and Lock now</h2><div class="group plan"><img data-shot="menu" alt="The app menu with Theme and Lock now at the bottom"><ul><li>Tap <b>Theme</b> to switch between Auto, Light and Dark.</li><li>Tap <b>Lock now</b> to return to the passcode screen.</li></ul></div>
+<h2>Premium tab</h2><div class="group plan"><img data-shot="premium" alt="The Premium page with a sample device ID"><ul><li>Includes themed, custom color and photo backgrounds, all fonts and font combos, custom text colors and the highlighter.</li><li>Open <b>Premium</b>, copy your device ID and send it to us on Telegram. Paste the code we send you, then tap <b>Unlock Premium</b>.</li><li>A new phone or browser, or cleared browser data, needs a new code.</li></ul></div>
+<h2>Keep your notes safe</h2><div class="group plan"><ul><li>Your notes are saved only in this browser on this device. They do not sync, and there is no backup.</li><li>Clearing browser data erases them.</li><li>Offline use works after you open the app online once. Give fonts time to download.</li></ul></div>
+<a class="wide" href="https://t.me/airamstlaurent" target="_blank" rel="noopener">Telegram: @airamstlaurent</a>
+<a class="wide" href="https://t.me/mariasrvs" target="_blank" rel="noopener">Telegram: @mariasrvs</a>
+<p class="empty">More background themes and features are coming soon!</p>
+</main>
+
+<main id="notesView" hidden>
+  <header><span></span><span id="count" style="color:var(--sub)"></span></header>
+  <h1>Notes</h1>
+  <input id="search" type="search" placeholder="Search" aria-label="Search notes">
+  <div class="chips" id="folders"></div>
+  <div id="noteList"></div>
+  <button class="fab" id="addNote" aria-label="New note">+</button>
+</main>
+
+<main id="schedView" hidden>
+  <header></header>
+  <h1>Schedule</h1>
+  <div class="chips" style="margin:0 0 10px"><button id="dayMode">Day</button><button id="weekMode">Week</button></div>
+  <div class="days" id="days"></div>
+  <div id="classList"></div>
+  <button class="fab" id="addClass" aria-label="Add class">+</button>
+</main>
+
+<section class="sheet" id="editor" hidden>
+  <main>
+    <header>
+      <button id="doneNote">‹ Notes</button>
+      <span><button id="pinNote">Pin</button> &nbsp; <button id="delNote" class="danger">Delete</button></span>
+    </header>
+    <div class="toolbar">
+      <button id="addText" hidden>+ Add text</button>
+      <button data-cmd="bold" aria-label="Bold"><b>B</b></button>
+      <button data-cmd="italic" aria-label="Italic"><i>I</i></button>
+      <button data-cmd="list" aria-label="Bullet list"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg></button>
+      <button data-cmd="check" aria-label="Checklist"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg></button>
+      <button id="bgBtn" aria-label="Background"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.5"/><path d="M4 18l5-5 4 4 3-3 4 4"/></svg></button>
+      <button id="colorBtn" aria-label="Text color"><b style="border-bottom:4px solid #e0457b;line-height:1.1">A</b></button>
+      <button id="comboBtn" aria-label="Font combos"><b>Aa</b></button>
+      <button data-cmd="undo" aria-label="Undo"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7L4 12l5 5M4 12h10a6 6 0 0 1 6 6"/></svg></button>
+    </div>
+    <div id="colorPicker" hidden><div id="textColors"><small>Text</small></div><div id="markColors"><small>Highlight</small></div></div>
+    <input type="color" id="customColor" value="#e0457b" tabindex="-1" aria-label="Custom text color">
+    <input type="color" id="bgColor" value="#fff3e0" tabindex="-1" aria-label="Custom background color">
+    <div id="comboPicker" hidden></div>
+    <div id="bgPicker" hidden></div>
+    <input type="file" id="bgFile" accept="image/*" hidden>
+    <input id="folder" list="subjects" placeholder="+ Add subject folder" aria-label="Subject folder">
+    <datalist id="subjects"></datalist>
+    <select id="noteFont" aria-label="Note font"></select>
+    <p id="noteDate"></p>
+    <div id="stage"><div id="paper"><div id="body" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Note"></div></div><div id="layer"></div></div>
+  </main>
+</section>
+
+<div id="textPanel" hidden>
+  <div class="btns"><button id="typeBox">Edit text</button><button id="doneBox"><b>Done</b></button></div>
+  <label>Font<select data-box="font"></select></label>
+  <label>Text color<input type="color" data-box="color"></label>
+  <div>Text size (8–80)
+    <div class="stepper"><button type="button" data-step="-1" aria-label="Smaller text">−</button><input type="number" id="sizeInput" inputmode="numeric" enterkeyhint="done" min="8" max="80" aria-label="Text size"><button type="button" data-step="1" aria-label="Bigger text">+</button></div>
+  </div><label>Box width<input type="range" data-box="w" min="10" max="100" step="1"></label><label>Line spacing<input type="range" data-box="line" min="0.8" max="2.6" step="0.05"></label><label>Rotate<input type="range" data-box="rot" min="-180" max="180" step="1"></label>
+  <div class="btns"><button data-flag="b" aria-label="Bold"><b>B</b></button><button data-flag="i" aria-label="Italic"><i>I</i></button><button data-flag="u" aria-label="Underline"><u>U</u></button><button data-align="left">Left</button><button data-align="center">Center</button><button data-align="right">Right</button></div>
+  <label>Box color<input type="color" data-box="boxColor"></label>
+  <label>Box roundness<input type="range" data-box="radius" min="0" max="60" step="1"></label>
+  <label style="grid-column:1/-1">Box transparency<input type="range" data-box="clear" min="0" max="100" step="1"></label>
+  <div class="btns"><button data-flag="back">Show box</button><button id="copyBox">Duplicate</button><button id="frontBox">To front</button><button id="removeBox" class="danger">Delete</button></div>
+</div>
+
+<section class="sheet" id="itemSheet" hidden>
+  <main>
+    <form id="itemForm">
+      <header><button type="button" id="cancelItem">Cancel</button><button type="submit"><b>Save</b></button></header>
+      <h1 id="itemTitle"></h1>
+      <div class="group">
+        <label class="row"><span>Title</span><input name="name" required></label>
+        <label class="row"><span>Subject</span><input name="subject" list="subjects"></label>
+        <label class="row"><span>Date</span><input name="date" type="date" required></label>
+      </div>
+      <button type="button" class="wide danger" id="delItem">Delete</button>
+    </form>
+  </main>
+</section>
+
+<section class="sheet" id="classSheet" hidden>
+  <main>
+    <form id="classForm">
+      <header><button type="button" id="cancelClass">Cancel</button><button type="submit"><b>Save</b></button></header>
+      <h1 id="formTitle">New Class</h1>
+      <div class="group">
+        <label class="row"><span>Subject</span><input name="subject" required placeholder="e.g. Math"></label>
+        <label class="row"><span>Day</span><select name="day"></select></label>
+        <label class="row"><span>Starts</span><input name="start" type="time" required></label>
+        <label class="row"><span>Ends</span><input name="end" type="time" required></label>
+        <label class="row"><span>Room</span><input name="room" placeholder="Optional"></label>
+        <label class="row"><span>Teacher</span><input name="teacher" placeholder="Optional"></label>
+        <label class="row"><span>Color</span><input name="color" type="color" value="#0a84ff" style="height:32px"></label>
+      </div>
+      <button type="button" class="wide danger" id="delClass">Delete Class</button>
+    </form>
+  </main>
+</section>
+
+<div id="dialog" role="alertdialog" aria-modal="true" aria-labelledby="dialogText" hidden>
+  <div><p id="dialogText"></p><button id="noBtn">Cancel</button><button id="yesBtn"><b>OK</b></button></div>
+</div>
+
+<script src="themes.js"></script>
+<script src="about.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const DAYS = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+const KEY = 'studentNotes.v1';
+// In-app pop-ups. ask() resolves to true for OK and false for Cancel.
+let answer = null;
+function popup(message, cancel) {
+  if (answer) answer(false);
+  $('dialogText').textContent = message;
+  $('noBtn').hidden = !cancel;
+  $('yesBtn').className = cancel ? '' : 'solo';
+  $('dialog').hidden = false;
+  $('yesBtn').focus();
+  return new Promise(done => answer = done);
+}
+function reply(value) {
+  const done = answer;
+  answer = null;
+  $('dialog').hidden = true;
+  if (done) done(value);
+}
+const ask = message => popup(message, true);
+const tell = message => popup(message, false);
+const today = (new Date().getDay() + 6) % 7;
+let data = { notes: [], classes: [], tasks: [], exams: [] };
+let day = today, noteId = null, classId = null;
+const SECURE = KEY + '.secure';
+let cryptoKey = null, salt = null, queue = Promise.resolve();
+
+const b64 = bytes => { let s = ''; new Uint8Array(bytes).forEach(x => s += String.fromCharCode(x)); return btoa(s); };
+const unb64 = text => Uint8Array.from(atob(text), c => c.charCodeAt(0));
+const read = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+
+async function makeKey(passcode) {
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(passcode), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: 600000, hash: 'SHA-256' },
+    base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+}
+async function write() {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const box = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, cryptoKey, new TextEncoder().encode(JSON.stringify(data)));
+  localStorage.setItem(SECURE, JSON.stringify({ salt: b64(salt), iv: b64(iv), box: b64(box) }));
+  warned = false;
+}
+let warned = false;
+function save() {
+  queue = queue.then(write).catch(() => {
+    if (!warned) { warned = true; tell('Your browser could not save. Free up some storage space, then try again.'); }
+  });
+  return queue;
+}
+
+// Checks saved or imported data and fills in anything an older version did not have
+function normalize(d) {
+  const str = v => typeof v === 'string';
+  const p = d.profile || {};
+  const out = { notes: d.notes, classes: d.classes, tasks: d.tasks || [], exams: d.exams || [], profile: p,
+    welcomed: !!d.welcomed, accent: ['green', 'pink', 'yellow', 'purple', 'blue'].includes(d.accent) ? d.accent : '' };
+  const ok = out.notes.every(n => str(n.title) && str(n.body)) &&
+    out.classes.every(c => str(c.subject) && str(c.start) && str(c.end)) &&
+    out.tasks.concat(out.exams).every(t => str(t.name) && str(t.date));
+  if (!ok) throw new Error('bad data');
+  const limit = Date.now() - 30 * 864e5;
+  out.notes = out.notes.filter(n => !n.deleted || n.deleted > limit);
+  return out;
+}
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+// Builds elements with textContent, so typed text is never run as HTML
+function el(tag, text, cls) {
+  const e = document.createElement(tag);
+  if (text) e.textContent = text;
+  if (cls) e.className = cls;
+  return e;
+}
+function row(title, sub, onClick, color) {
+  const b = el('button', '', 'row');
+  if (color) { const bar = el('span', '', 'bar'); bar.style.background = color; b.append(bar); }
+  const d = el('div');
+  d.append(el('b', title), el('small', sub));
+  b.append(d);
+  b.onclick = onClick;
+  return b;
+}
+
+/* ---------- Notes ---------- */
+let folder = '';
+function renderNotes() {
+  const q = $('search').value.toLowerCase();
+  const live = data.notes.filter(n => !n.deleted);
+  const names = [...new Set(live.map(n => n.folder).filter(Boolean))].sort();
+  if (!names.includes(folder)) folder = '';
+  $('folders').replaceChildren(...['', ...names].map(name => {
+    const b = el('button', name || 'All', name === folder ? 'on' : '');
+    b.onclick = () => { folder = name; renderNotes(); };
+    return b;
+  }));
+  const found = live
+    .filter(n => !folder || n.folder === folder)
+    .filter(n => (n.title + ' ' + n.body).toLowerCase().includes(q))
+    .sort((a, b) => b.updated - a.updated);
+  const list = $('noteList');
+  list.replaceChildren();
+  [['Pinned', found.filter(n => n.pinned)], ['Notes', found.filter(n => !n.pinned)]].forEach(([name, items]) => {
+    if (!items.length) return;
+    const g = el('div', '', 'group');
+    items.forEach(n => g.append(row(
+      n.title || 'New Note',
+      new Date(n.updated).toLocaleDateString() + '  ' + (n.folder ? n.folder + ' · ' : '') + (n.body.split('\n')[0] || 'No additional text'),
+      () => openNote(n.id))));
+    list.append(el('h2', name), g);
+  });
+  if (!found.length) list.append(el('p', q ? 'No results' : 'No notes yet. Tap + to write one.', 'empty'));
+  $('count').textContent = live.length + (live.length === 1 ? ' note' : ' notes');
+}
+const currentNote = () => data.notes.find(n => n.id === noteId);
+function openNote(id) {
+  noteId = id;
+  const n = currentNote();
+  $('bgPicker').hidden = true;
+  $('colorPicker').hidden = $('comboPicker').hidden = true;
+  beforeCombo = null;
+  applyBg(n);
+  $('noteDate').textContent = new Date(n.updated).toLocaleString([], { dateStyle: 'long', timeStyle: 'short' });
+  $('folder').value = n.folder || '';
+  fillSubjects();
+  $('pinNote').textContent = n.pinned ? 'Unpin' : 'Pin';
+  $('editor').hidden = false;
+}
+$('addNote').onclick = () => {
+  const n = { id: uid(), title: '', body: '', folder: folder, pinned: false, updated: Date.now() };
+  data.notes.push(n);
+  openNote(n.id);
+  $('body').focus();
+};
+// Only these tags are kept, with no attributes except the checklist classes
+const ALLOWED = ['DIV', 'P', 'BR', 'B', 'STRONG', 'I', 'EM', 'U', 'UL', 'OL', 'LI', 'SPAN'];
+const SAFE_COLOR = /^(rgba?\([\d.,\s]+\)|#[0-9a-f]{6}|transparent)$/i;
+function clean(html) {
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  const walk = (from, to) => from.childNodes.forEach(node => {
+    if (node.nodeType === 3) return to.append(node.textContent);
+    if (node.nodeType !== 1 || ['SCRIPT', 'STYLE'].includes(node.tagName)) return;
+    const font = node.tagName === 'FONT';
+    if (!font && !ALLOWED.includes(node.tagName)) return walk(node, to);
+    const copy = document.createElement(font ? 'span' : node.tagName);
+    // The only styles kept are text color and highlight color
+    const color = node.style.color || (font ? node.getAttribute('color') || '' : '');
+    if (SAFE_COLOR.test(color)) copy.style.color = color;
+    if (SAFE_COLOR.test(node.style.backgroundColor)) copy.style.backgroundColor = node.style.backgroundColor;
+    if (node.tagName === 'UL' && node.classList.contains('checklist')) copy.className = 'checklist';
+    if (node.tagName === 'LI' && node.classList.contains('done')) copy.className = 'done';
+    walk(node, copy);
+    to.append(copy);
+  });
+  const out = document.createElement('div');
+  walk(doc.body, out);
+  return out.innerHTML;
+}
+// Converts notes made by the earlier version (separate title and symbol formatting)
+function fromOld(n) {
+  const box = el('div');
+  const line = (parent, tag, text) => {
+    const e = el(tag);
+    text.split(/\*\*(.+?)\*\*/g).forEach((part, i) => e.append(i % 2 ? el('b', part) : part));
+    if (!text) e.append(el('br'));
+    parent.append(e);
+    return e;
+  };
+  line(box, 'div', n.title);
+  if (n.body) n.body.split('\n').forEach(text => {
+    const check = text.match(/^\[( |x)\] ?(.*)$/), bullet = text.startsWith('- ');
+    if (!check && !bullet) return line(box, 'div', text);
+    const kind = check ? 'checklist' : '';
+    let list = box.lastElementChild;
+    if (!list || list.tagName !== 'UL' || list.className !== kind) { list = el('ul', '', kind); box.append(list); }
+    const item = line(list, 'li', check ? check[2] : text.slice(2));
+    if (check && check[1] === 'x') item.className = 'done';
+  });
+  return box.innerHTML;
+}
+// Plain text of a note, one line per block, used for the list and search
+function textLines(root) {
+  let text = '';
+  const walk = node => node.childNodes.forEach(c => {
+    if (c.nodeType === 3) { text += c.textContent; return; }
+    const block = ['DIV', 'P', 'LI', 'UL', 'OL'].includes(c.tagName);
+    if (block && text && !text.endsWith('\n')) text += '\n';
+    walk(c);
+    if (c.tagName === 'BR' || (block && !text.endsWith('\n'))) text += '\n';
+  });
+  walk(root);
+  return text.split('\n').map(l => l.trim()).filter(Boolean);
+}
+const markBlank = () => $('body').classList.toggle('blank', !$('body').textContent && !$('body').querySelector('ul,ol'));
+// Writing on the plain page
+function changed() {
+  const n = currentNote();
+  if (!n) return;
+  const editor = activeEditor();
+  if (!editor) return;
+  // Always keep a first line to type in
+  if (!editor.firstChild) {
+    editor.innerHTML = '<div><br></div>';
+    getSelection().collapse(editor.firstChild, 0);
+  }
+  if (editor !== $('body')) {
+    const b = chosenBox();
+    if (!b) return;
+    b.html = clean(editor.innerHTML);
+    return boxesChanged();
+  }
+  markBlank();
+  const lines = textLines(editor);
+  n.html = clean(editor.innerHTML);
+  n.title = lines[0] || '';
+  n.body = lines.slice(1).join('\n');
+  n.updated = Date.now();
+  delete n.boxes;   // edited as a plain page, so a picture layout starts fresh
+  save();
+}
+$('folder').oninput = () => {
+  const n = currentNote();
+  n.folder = $('folder').value.trim();
+  n.updated = Date.now();
+  save();
+};
+function wireEditor(editor) {
+  editor.oninput = changed;
+  // Pasted text comes in as plain text
+  editor.onpaste = e => {
+    e.preventDefault();
+    document.execCommand('insertText', false, e.clipboardData.getData('text/plain'));
+  };
+  // Tapping the circle ticks a checklist item
+  const onCircle = e => {
+    const li = e.target.closest('.checklist li');
+    return li && e.clientX - li.getBoundingClientRect().left < li.clientHeight && e.clientX - li.getBoundingClientRect().left < 34 ? li : null;
+  };
+  editor.onmousedown = e => { if (onCircle(e)) e.preventDefault(); };
+  editor.onclick = e => {
+    const li = onCircle(e);
+    if (li && activeEditor() === editor) {
+      li.classList.toggle('done');
+      changed();
+    }
+  };
+  // A new checklist line starts unticked
+  editor.onkeyup = e => {
+    if (e.key !== 'Enter') return;
+    const li = parentOfCursor('.checklist li');
+    if (li && !li.textContent && li.classList.contains('done')) { li.classList.remove('done'); changed(); }
+  };
+}
+wireEditor($('body'));
+const parentOfCursor = selector => {
+  const node = getSelection().anchorNode;
+  const found = node && (node.nodeType === 1 ? node : node.parentElement).closest(selector);
+  const editor = activeEditor();
+  return found && editor && editor.contains(found) ? found : null;
+};
+document.querySelectorAll('[data-cmd]').forEach(btn => {
+  btn.onpointerdown = e => e.preventDefault();   // keeps the cursor and keyboard in place
+  btn.onclick = () => {
+    const cmd = btn.dataset.cmd;
+    if (!activeEditor()) {
+      if (!chosenBox()) return tell('Tap a text box first.');
+      typeIn(chosenBox());
+    }
+    const editor = activeEditor();
+    if (!editor.contains(getSelection().anchorNode)) {
+      editor.focus();
+      getSelection().selectAllChildren(editor);
+      getSelection().collapseToEnd();
+    }
+    if (cmd !== 'list' && cmd !== 'check') document.execCommand(cmd);
+    else {
+      const ul = parentOfCursor('ul'), isCheck = !!ul && ul.classList.contains('checklist');
+      if (ul && isCheck !== (cmd === 'check')) ul.classList.toggle('checklist');   // switch list type
+      else {
+        document.execCommand('insertUnorderedList');
+        const made = parentOfCursor('ul');
+        if (made) made.classList.toggle('checklist', cmd === 'check');
+      }
+    }
+    changed();
+  };
+});
+document.execCommand('defaultParagraphSeparator', false, 'div');
+
+/* Font combos: pick one and the fonts are applied automatically */
+const COMBOS = [
+  { id: 'simple', name: 'Simple', free: true, title: 'Patrick Hand', head: 'Poppins', body: 'Poppins', note: 'Patrick Hand' },
+  { id: 'sweet', name: 'Sweet', title: 'Great Vibes', head: 'Special Elite', body: 'Gaegu', note: 'Sacramento' },
+  { id: 'playful', name: 'Playful', title: 'Lobster', head: 'Fredoka', body: 'Itim', note: 'Satisfy' },
+  { id: 'elegant', name: 'Elegant', title: 'Parisienne', head: 'Bebas Neue', body: 'Handlee', note: 'Shadows Into Light' },
+  { id: 'retro', name: 'Retro', title: 'Pacifico', head: 'Pixelify Sans', body: 'Patrick Hand', note: 'Caveat' },
+  { id: 'journal', name: 'Journal', title: 'Abril Fatface', head: 'Courier Prime', body: 'Kalam', note: 'Dancing Script' },
+  { id: 'clean', name: 'Clean', free: true, title: 'Poppins', head: 'Poppins', body: 'Patrick Hand', note: 'Poppins' },
+  { id: 'coquette', name: 'Coquette', title: 'Sacramento', head: 'Cormorant Garamond', body: 'Sue Ellen Francisco', note: 'Parisienne' },
+  { id: 'bubble', name: 'Bubble', title: 'Chewy', head: 'Baloo 2', body: 'Comfortaa', note: 'Gochi Hand' },
+  { id: 'soft', name: 'Soft', title: 'Fredoka', head: 'Quicksand', body: 'Nunito', note: 'Caveat' },
+  { id: 'doodle', name: 'Doodle', title: 'Gochi Hand', head: 'Architects Daughter', body: 'Indie Flower', note: 'Shadows Into Light' },
+  { id: 'diary', name: 'Diary', title: 'Satisfy', head: 'Itim', body: 'Shadows Into Light', note: 'Great Vibes' },
+  { id: 'vintage', name: 'Vintage', title: 'Special Elite', head: 'Libre Baskerville', body: 'EB Garamond', note: 'Dancing Script' },
+  { id: 'classic', name: 'Classic', title: 'Playfair Display', head: 'Cormorant Garamond', body: 'EB Garamond', note: 'Parisienne' },
+  { id: 'bold', name: 'Bold', title: 'Bebas Neue', head: 'Poppins', body: 'Nunito', note: 'Satisfy' },
+  { id: 'magazine', name: 'Magazine', title: 'Abril Fatface', head: 'Bebas Neue', body: 'Libre Baskerville', note: 'Sacramento' },
+  { id: 'gamer', name: 'Pixel', title: 'Pixelify Sans', head: 'VT323', body: 'VT323', note: 'Pixelify Sans' },
+  { id: 'study', name: 'Study', title: 'Kalam', head: 'Fredoka', body: 'Handlee', note: 'Patrick Hand' }
+];
+const THEME_INK = { green: '#4d7234', pink: '#a82a5c', yellow: '#7a5800', purple: '#5d3591', blue: '#274f80' };
+let beforeCombo = null, applying = false;
+// Plain notes: the first line gets the title font and everything else the text font
+function showNoteFont(n) {
+  const combo = COMBOS.find(c => c.id === n.combo), ok = combo && (premium || combo.free);
+  $('body').classList.toggle('combo', !!ok);
+  $('body').style.setProperty('--title-font', ok ? family(combo.title) : '');
+  $('body').style.fontFamily = family(ok ? combo.body : premium || FREE_FONTS.includes(n.font || '') ? n.font : '');
+}
+const hasText = html => { const d = el('div'); d.innerHTML = html; return !!d.textContent.trim(); };
+// Waits briefly for the fonts, so text boxes can be spaced by their real height
+const loadFonts = names => Promise.race([
+  Promise.all(names.map(f => document.fonts.load('20px "' + f + '"'))).catch(() => {}),
+  new Promise(done => setTimeout(done, 2500))
+]);
+// Places each box just under the one before it
+function stack(boxes, top) {
+  const height = $('stage').getBoundingClientRect().height;
+  let y = top;
+  boxes.forEach(b => {
+    b.y = Math.min(y, 94);
+    styleBox(b);
+    y = b.y + boxEl(b).offsetHeight / height * 100 + 1.5;
+  });
+  boxes.forEach(styleBox);
+}
+async function applyCombo(combo) {
+  const n = currentNote();
+  if (!n || applying) return;
+  if (!premium && !combo.free) return needPremium();
+  applying = true;
+  deselect();
+  beforeCombo = { id: n.id, copy: JSON.stringify(n) };
+  n.combo = combo.id;
+  n.updated = Date.now();
+  if (!$('editor').classList.contains('art')) {
+    n.font = '';
+    $('noteFont').value = '';
+    showNoteFont(n);
+    // A new layout is made from this text if a picture background is chosen later
+    delete n.boxes;
+  } else {
+    await loadFonts([combo.title, combo.head, combo.body, combo.note]);
+    if (currentNote() !== n || !$('editor').classList.contains('art')) { applying = false; return; }
+    const art = artOf(n), ink = art ? THEME_INK[art.color] : '#222222';
+    const [x, y, w] = art ? art.fit : [8, 8, 84];
+    const make = (html, font, size, color, align) => tidy({ x, y, w, html, font, size, color, align, line: 1.3, back: n.bg === 'photo' });
+    const filled = n.boxes.filter(b => hasText(b.html));
+    if (!filled.length) {
+      // Empty note: build a ready-made layout to type over
+      n.boxes = [make('<div>My Title</div>', combo.title, 30, ink, 'center'),
+        make('<div>STUDY NOTES</div>', combo.head, 15, '#222222', 'left'),
+        make('<div>Write your notes here.</div>', combo.body, 15, '#222222', 'left'),
+        make('<div>you can do it</div>', combo.note, 20, ink, 'right')];
+      renderBoxes();
+      stack(n.boxes, y);
+    } else if (filled.length === 1) {
+      // One box: the first line becomes its own title box
+      const old = filled[0], holder = el('div');
+      holder.innerHTML = old.html;
+      const first = el('div'), rest = el('div');
+      if (holder.firstChild) first.append(holder.firstChild);
+      while (holder.firstChild) rest.append(holder.firstChild);
+      const parts = [make(first.innerHTML, combo.title, 28, ink, 'center')];
+      if (hasText(rest.innerHTML)) parts.push({ ...old, id: uid(), html: rest.innerHTML, font: combo.body });
+      n.boxes = parts;
+      renderBoxes();
+      stack(parts, old.y);
+    } else {
+      // Several boxes: keep their places and change only the fonts, from top to bottom
+      [...filled].sort((a, b) => a.y - b.y).forEach((b, i, all) => {
+        b.font = i === 0 ? combo.title : all.length > 3 && i === all.length - 1 ? combo.note : all.length > 2 && i === 1 ? combo.head : combo.body;
+      });
+      renderBoxes();
+    }
+    boxesChanged();
+  }
+  applying = false;
+  save();
+  renderCombos();
+}
+// Live examples on the About page, written in each combo's own fonts
+function renderExamples() {
+  $('comboExamples').replaceChildren(...COMBOS.map(c => {
+    const card = el('div', '', 'example');
+    [['Lorem Ipsum', c.title, 28], ['STUDY NOTES', c.head, 15], ['Dolor sit amet, consectetur adipiscing elit.', c.body, 16], ['you can do it', c.note, 20]].forEach(([text, font, size]) => {
+      const line = el('div', text);
+      line.style.fontFamily = family(font);
+      line.style.fontSize = size + 'px';
+      card.append(line);
+    });
+    const fonts = [...new Set([c.title, c.head, c.body, c.note])].join(', ');
+    card.append(el('small', c.name + (c.free ? ' (Free)' : ' (Premium)') + ': ' + fonts));
+    return card;
+  }));
+}
+function renderCombos() {
+  const n = currentNote();
+  const cards = COMBOS.map(c => {
+    const b = tool('', n.combo === c.id ? 'on' : '', () => applyCombo(c));
+    [[c.name === 'Simple' ? 'Simple Title' : c.name + ' Title', c.title, 20], ['Your notes look like this', c.body, 14]].forEach(([text, font, size]) => {
+      const line = el('span', text);
+      line.style.fontFamily = family(font);
+      line.style.fontSize = size + 'px';
+      b.append(line);
+    });
+    b.append(el('small', c.free ? 'Free' : premium ? c.title + ' + ' + c.body : 'Premium'));
+    return b;
+  });
+  if (beforeCombo && beforeCombo.id === n.id) cards.push(tool('Undo font combo', 'back', () => {
+    const old = JSON.parse(beforeCombo.copy);
+    beforeCombo = null;
+    deselect();
+    Object.keys(n).forEach(k => delete n[k]);
+    Object.assign(n, old);
+    $('noteFont').value = n.font || '';
+    applyBg(n);
+    save();
+    renderCombos();
+  }));
+  $('comboPicker').replaceChildren(...cards);
+}
+$('comboBtn').onpointerdown = e => e.preventDefault();
+$('comboBtn').onclick = () => {
+  deselect();
+  $('bgPicker').hidden = $('colorPicker').hidden = true;
+  renderCombos();
+  $('comboPicker').hidden = !$('comboPicker').hidden;
+};
+
+/* Colored words: Free gets the basic colors; custom colors and highlighting are Premium */
+const TEXT_COLORS = [['Red', '#d92d20'], ['Orange', '#d9700a'], ['Green', '#2e7d32'], ['Blue', '#1565c0'], ['Purple', '#7b3fb5'], ['Pink', '#d6337c'], ['Black', '#222222'], ['White', '#ffffff']];
+const MARKS = [['Yellow', '#fff176'], ['Pink', '#ffc1da'], ['Green', '#c5efb5'], ['Blue', '#bde0ff'], ['Purple', '#e2cdfb']];
+const RESET_MARKER = '#010203';
+let keptRange = null;
+// Makes sure there is somewhere to apply the color, and returns that editor
+function editorForColor() {
+  if (!activeEditor()) {
+    if (!chosenBox()) { tell('Tap a text box first.'); return null; }
+    typeIn(chosenBox(), true);
+  }
+  const editor = activeEditor();
+  if (!editor.contains(getSelection().anchorNode)) {
+    editor.focus();
+    getSelection().selectAllChildren(editor);
+    getSelection().collapseToEnd();
+  }
+  return editor;
+}
+function paint(command, value) {
+  const editor = editorForColor();
+  if (!editor) return;
+  document.execCommand('styleWithCSS', false, true);
+  document.execCommand(command, false, value || (command === 'foreColor' ? RESET_MARKER : 'transparent'));
+  document.execCommand('styleWithCSS', false, false);
+  // "Default" removes the color, so the text follows the note's own color again
+  if (!value && command === 'foreColor') editor.querySelectorAll('[style]').forEach(x => {
+    if (x.style.color === 'rgb(1, 2, 3)') x.style.color = '';
+  });
+  changed();
+}
+function tool(label, cls, action) {
+  const b = el('button', label, cls);
+  b.type = 'button';
+  b.onpointerdown = e => e.preventDefault();   // keeps the highlighted words selected
+  b.onclick = action;
+  return b;
+}
+function dot(name, color, action) {
+  const b = tool('', 'dot', action);
+  b.style.background = color;
+  b.setAttribute('aria-label', name);
+  return b;
+}
+function renderColors() {
+  const lockText = premium ? '' : ' (Premium)';
+  $('textColors').replaceChildren(el('small', 'Text'),
+    tool('Default', 'dot none', () => paint('foreColor', '')),
+    tool('Custom' + lockText, 'custom', () => {
+      if (!premium) return needPremium();
+      const sel = getSelection();
+      keptRange = sel.rangeCount ? sel.getRangeAt(0).cloneRange() : null;
+      $('customColor').click();
+    }),
+    ...TEXT_COLORS.map(([name, c]) => dot(name + ' text', c, () => paint('foreColor', c))));
+  $('markColors').replaceChildren(el('small', 'Highlight' + lockText),
+    tool('None', 'dot none', () => premium ? paint('hiliteColor', '') : needPremium()),
+    ...MARKS.map(([name, c]) => dot(name + ' highlight', c, () => premium ? paint('hiliteColor', c) : needPremium())));
+}
+$('colorBtn').onpointerdown = e => e.preventDefault();
+$('colorBtn').onclick = () => {
+  renderColors();
+  $('bgPicker').hidden = $('comboPicker').hidden = true;
+  $('colorPicker').hidden = !$('colorPicker').hidden;
+};
+$('customColor').onchange = () => {
+  if (!premium) return;
+  const editor = activeEditor();
+  if (editor && keptRange && editor.contains(keptRange.startContainer)) {
+    editor.focus();
+    getSelection().removeAllRanges();
+    getSelection().addRange(keptRange);
+  }
+  paint('foreColor', $('customColor').value);
+};
+$('bgColor').onchange = () => {
+  const n = currentNote();
+  if (!premium || !n) return;
+  n.bgColor = $('bgColor').value;
+  setBg(n, 'color');
+};
+/* Note backgrounds */
+const BGS = [['', 'Plain'], ['lined', 'Lined'], ['grid', 'Grid'], ['dots', 'Dots'], ['yellow', 'Yellow'], ['pink', 'Pink'], ['blue', 'Blue'], ['green', 'Green']];
+const ART = typeof THEME_ART === 'undefined' ? [] : THEME_ART;
+const artOf = n => ART.find(t => 'art-' + t.id === n.bg);
+// The picture to show. Premium pictures only appear while Premium is unlocked.
+function pictureOf(n) {
+  if (!premium) return '';
+  if (n.bg === 'photo') return n.bgPhoto || '';
+  const art = artOf(n);
+  return art ? art.image : '';
+}
+/* Fonts: Free users get the first two (plus the default) */
+const FONTS = ['Poppins', 'Patrick Hand', 'Nunito', 'Quicksand', 'Caveat', 'Indie Flower', 'Dancing Script', 'Pacifico', 'Playfair Display', 'Courier Prime',
+  'Fredoka', 'Comfortaa', 'Baloo 2', 'Chewy', 'Gochi Hand', 'Kalam', 'Handlee', 'Architects Daughter', 'Gaegu', 'Itim', 'Sue Ellen Francisco', 'Shadows Into Light', 'Great Vibes', 'Sacramento', 'Satisfy', 'Parisienne', 'Cormorant Garamond', 'EB Garamond', 'Libre Baskerville', 'Special Elite', 'Bebas Neue', 'Lobster', 'Abril Fatface', 'Pixelify Sans', 'VT323'];
+const FREE_FONTS = ['', 'Poppins', 'Patrick Hand'];
+const family = name => name ? '"' + name + '", sans-serif' : '';
+function fontOptions(select, current) {
+  select.replaceChildren(...['', ...FONTS].map(name => {
+    const o = new Option((name || 'Default') + (premium || FREE_FONTS.includes(name) ? '' : ' (Premium)'), name);
+    o.style.fontFamily = family(name);
+    return o;
+  }));
+  select.value = current || '';
+}
+$('noteFont').onchange = () => {
+  const n = currentNote(), name = $('noteFont').value;
+  if (!premium && !FREE_FONTS.includes(name)) {
+    $('noteFont').value = n.font || '';
+    return needPremium();
+  }
+  n.font = name;
+  delete n.combo;
+  n.updated = Date.now();
+  showNoteFont(n);
+  save();
+};
+
+let stageWidth = 0;
+function sizeStage() {
+  const stage = $('stage');
+  if (!$('editor').classList.contains('art')) return;
+  stageWidth = Math.round(Math.min(stage.parentElement.clientWidth - 32, 460));
+  stage.style.width = stageWidth + 'px';
+  stage.style.height = Math.round(stageWidth * 16 / 9) + 'px';
+  currentNote().boxes.forEach(styleBox);
+}
+
+/* Text boxes, placed freely on the picture */
+let selected = null;
+const limit = (v, low, high) => Math.min(high, Math.max(low, Number.isFinite(v) ? v : low));
+const boxEl = b => [...$('layer').children].find(x => x.dataset.id === b.id);
+const chosenBox = () => currentNote() && (currentNote().boxes || []).find(b => b.id === selected);
+const activeEditor = () => $('editor').classList.contains('art') ? $('layer').querySelector('.typing .tx') : $('body');
+function tidy(b) {
+  b.id = String(b.id || uid());
+  b.html = clean(String(b.html || ''));
+  // Use sensible values for anything missing
+  Object.entries({ x: 8, y: 8, w: 84, size: 15, line: 1.5, rot: 0, radius: 8, clear: 15 }).forEach(([k, v]) => { if (!Number.isFinite(+b[k]) || b[k] === undefined) b[k] = v; });
+  b.w = limit(+b.w, 10, 100);
+  b.x = limit(+b.x, -b.w / 2, 100 - b.w / 2);
+  b.y = limit(+b.y, 0, 94);
+  b.size = limit(+b.size, 8, 80);
+  b.line = limit(+b.line, 0.8, 2.6);
+  b.rot = limit(+b.rot, -180, 180);
+  b.radius = limit(+b.radius, 0, 60);
+  b.clear = limit(+b.clear, 0, 100);
+  b.boxColor = /^#[0-9a-f]{6}$/i.test(b.boxColor) ? b.boxColor : '#ffffff';
+  b.font = FONTS.includes(b.font) ? b.font : '';
+  b.color = /^#[0-9a-f]{6}$/i.test(b.color) ? b.color : '#222222';
+  b.align = ['left', 'center', 'right'].includes(b.align) ? b.align : 'left';
+  return b;
+}
+// A note without boxes starts with all its writing in one box on the paper
+function boxesOf(n) {
+  if (!Array.isArray(n.boxes)) {
+    const art = artOf(n), [x, y, w] = art ? art.fit : [8, 8, 84], f = { x, y, w, size: 15, line: 1.5, color: '#222222', fade: !art, ...n.fit };
+    n.boxes = [{ x: f.x, y: f.y, w: f.w, size: f.size, line: f.line, color: f.color, back: f.fade, html: n.html || fromOld(n) }];
+    delete n.fit;
+  }
+  n.boxes.forEach(tidy);
+  return n.boxes;
+}
+function styleBox(b) {
+  const box = boxEl(b);
+  if (!box) return;
+  Object.assign(box.style, { left: b.x + '%', top: b.y + '%', width: b.w + '%', transform: 'rotate(' + b.rot + 'deg)' });
+  // Text scales with the picture, so the layout looks the same on different screens
+  Object.assign(box.firstChild.style, {
+    fontSize: b.size * stageWidth / 340 + 'px', lineHeight: b.line, color: b.color, textAlign: b.align,
+    fontFamily: family(premium || FREE_FONTS.includes(b.font) ? b.font : ''),
+    fontWeight: b.b ? 700 : 400, fontStyle: b.i ? 'italic' : 'normal', textDecoration: b.u ? 'underline' : 'none',
+    maxHeight: stageWidth * 16 / 9 * (100 - b.y) / 100 + 'px'
+  });
+  // The box behind the text: color, rounded corners and how see-through it is
+  const rgb = [1, 3, 5].map(i => parseInt(b.boxColor.slice(i, i + 2), 16));
+  const scale = stageWidth / 340;
+  Object.assign(box.firstChild.style, {
+    background: b.back ? 'rgba(' + rgb.join(',') + ',' + (100 - b.clear) / 100 + ')' : 'transparent',
+    borderRadius: b.radius * scale + 'px',
+    padding: b.back ? Math.max(4, b.radius * 0.3) * scale + 'px ' + Math.max(6, b.radius * 0.5) * scale + 'px' : '2px 4px'
+  });
+}
+function renderBoxes() {
+  const n = currentNote();
+  $('layer').replaceChildren(...boxesOf(n).map(b => {
+    const box = el('div', '', 'tbox'), text = el('div', '', 'tx');
+    box.dataset.id = b.id;
+    text.innerHTML = b.html || '<div><br></div>';
+    box.append(text);
+    [['turn', '\u21bb', 'Rotate'], ['wide-h', '', 'Change width'], ['scale', '', 'Resize text']].forEach(([kind, mark, label]) => {
+      const h = el('span', mark, 'handle ' + kind);
+      h.dataset.handle = kind;
+      h.setAttribute('aria-label', label);
+      box.append(h);
+    });
+    wireEditor(text);
+    wireBox(box, b);
+    return box;
+  }));
+  n.boxes.forEach(styleBox);
+}
+// Keeps the note's searchable text (and its Plain view) in step with the boxes
+function boxesChanged() {
+  const n = currentNote();
+  if (!n) return;
+  const ordered = [...n.boxes].sort((a, b) => a.y - b.y || a.x - b.x);
+  n.html = ordered.map(b => b.html).join('') || '<div><br></div>';
+  const holder = el('div');
+  ordered.forEach(b => { const part = el('div'); part.innerHTML = b.html; holder.append(part); });
+  const lines = textLines(holder);
+  n.title = lines[0] || '';
+  n.body = lines.slice(1).join('\n');
+  n.updated = Date.now();
+  save();
+}
+function showPanel() {
+  const b = chosenBox(), typing = !!$('layer').querySelector('.typing');
+  $('textPanel').hidden = !b || typing;
+  $('editor').classList.toggle('has-box', !!b && !typing);
+  if (!b || typing) return;
+  fontOptions($('textPanel').querySelector('select'), b.font);
+  document.querySelectorAll('input[data-box]').forEach(c => c.value = b[c.dataset.box]);
+  // Leave the number alone while the student is typing it
+  if (document.activeElement !== $('sizeInput')) $('sizeInput').value = Math.round(b.size);
+  document.querySelectorAll('[data-flag]').forEach(c => c.classList.toggle('on', !!b[c.dataset.flag]));
+  document.querySelectorAll('[data-align]').forEach(c => c.classList.toggle('on', b.align === c.dataset.align));
+}
+function stopTyping() {
+  $('layer').querySelectorAll('.typing').forEach(box => {
+    box.classList.remove('typing');
+    box.firstChild.contentEditable = 'false';
+    box.firstChild.blur();
+  });
+}
+function deselect() {
+  if (!selected) return showPanel();
+  stopTyping();
+  const n = currentNote(), b = chosenBox();
+  selected = null;
+  $('layer').querySelectorAll('.on').forEach(x => x.classList.remove('on'));
+  // Empty boxes are removed
+  if (b) {
+    const holder = el('div');
+    holder.innerHTML = b.html;
+    if (!holder.textContent.trim()) {
+      boxEl(b).remove();
+      n.boxes = n.boxes.filter(x => x !== b);
+      boxesChanged();
+    }
+  }
+  showPanel();
+}
+function select(b) {
+  if (selected !== b.id) deselect();
+  selected = b.id;
+  boxEl(b).classList.add('on');
+  $('bgPicker').hidden = true;
+  showPanel();
+}
+function typeIn(b, all) {
+  select(b);
+  const box = boxEl(b), text = box.firstChild;
+  box.classList.add('typing');
+  text.contentEditable = 'true';
+  text.focus();
+  getSelection().selectAllChildren(text);
+  if (!all) getSelection().collapseToEnd();
+  showPanel();
+}
+function setBox(changes) {
+  const b = chosenBox();
+  if (!b) return;
+  Object.assign(b, changes);
+  tidy(b);
+  styleBox(b);
+  currentNote().updated = Date.now();
+}
+// Tap to select, tap again to type, drag to move; the blue handles resize and rotate
+function wireBox(box, b) {
+  box.addEventListener('pointerdown', e => {
+    if (box.classList.contains('typing')) return;
+    const handle = e.target.dataset.handle, wasSelected = selected === b.id;
+    const sx = e.clientX, sy = e.clientY;
+    if (!wasSelected) {
+      // Wait for a tap, so a finger scrolling past does not select or move the box
+      const up = ev => { done(); if (Math.hypot(ev.clientX - sx, ev.clientY - sy) < 8) select(b); };
+      const done = () => { removeEventListener('pointerup', up); removeEventListener('pointercancel', done); };
+      addEventListener('pointerup', up);
+      addEventListener('pointercancel', done);
+      return;
+    }
+    e.preventDefault();
+    const start = { ...b }, stage = $('stage').getBoundingClientRect(), r = box.getBoundingClientRect();
+    const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    const angle = start.rot * Math.PI / 180, width = start.w / 100 * stage.width;
+    let moved = false;
+    const move = ev => {
+      const dx = ev.clientX - sx, dy = ev.clientY - sy;
+      if (!moved && Math.hypot(dx, dy) < 5) return;
+      moved = true;
+      // Distance dragged along the box's own width, even when it is rotated
+      const along = dx * Math.cos(angle) + dy * Math.sin(angle);
+      if (handle === 'turn') {
+        const turn = Math.atan2(ev.clientY - cy, ev.clientX - cx) * 180 / Math.PI + 90;
+        setBox({ rot: Math.abs(turn) < 5 ? 0 : Math.round(turn > 180 ? turn - 360 : turn) });
+      } else if (handle === 'wide-h') setBox({ w: start.w + along / stage.width * 100 });
+      else if (handle === 'scale') {
+        const k = limit((width + along) / width, 8 / start.size, Math.min(80 / start.size, 100 / start.w));
+        setBox({ size: start.size * k, w: start.w * k });
+      } else setBox({ x: start.x + dx / stage.width * 100, y: start.y + dy / stage.height * 100 });
+    };
+    const up = ev => {
+      removeEventListener('pointermove', move);
+      removeEventListener('pointerup', up);
+      removeEventListener('pointercancel', up);
+      if (moved) { showPanel(); boxesChanged(); }
+      else if (!handle && ev.type === 'pointerup') setTimeout(() => typeIn(b), 0);
+    };
+    addEventListener('pointermove', move);
+    addEventListener('pointerup', up);
+    addEventListener('pointercancel', up);
+  });
+}
+// Tapping empty space deselects. A drag that merely ends there does not.
+let downOnEmpty = false;
+$('layer').addEventListener('pointerdown', e => downOnEmpty = e.target === $('layer'));
+$('layer').addEventListener('click', e => { if (downOnEmpty && e.target === $('layer')) deselect(); });
+$('addText').onclick = () => {
+  deselect();
+  $('bgPicker').hidden = true;
+  const n = currentNote(), view = $('stage').getBoundingClientRect();
+  // Put the new box where the student is looking
+  const y = limit((innerHeight * 0.45 - view.top) / view.height * 100, 10, 75);
+  const b = tidy({ x: 22, y, w: 56, size: 18, line: 1.4, align: 'center', back: n.bg === 'photo', html: '<div>Your text</div>' });
+  n.boxes.push(b);
+  renderBoxes();
+  typeIn(b, true);
+  boxesChanged();
+};
+document.querySelectorAll('[data-box]').forEach(c => {
+  c.oninput = () => {
+    const key = c.dataset.box, b = chosenBox();
+    if (key === 'font' && !premium && !FREE_FONTS.includes(c.value)) { c.value = b.font; return needPremium(); }
+    const changes = { [key]: c.type === 'range' ? Number(c.value) : c.value };
+    if (['boxColor', 'radius', 'clear'].includes(key)) changes.back = true;   // turns the box on
+    setBox(changes);
+    if (changes.back) document.querySelector('[data-flag="back"]').classList.add('on');
+  };
+  c.onchange = () => boxesChanged();
+});
+document.querySelectorAll('[data-flag]').forEach(c => c.onclick = () => {
+  setBox({ [c.dataset.flag]: !chosenBox()[c.dataset.flag] }); showPanel(); boxesChanged();
+});
+document.querySelectorAll('[data-align]').forEach(c => c.onclick = () => {
+  setBox({ align: c.dataset.align }); showPanel(); boxesChanged();
+});
+// Text size: type a number, or tap minus or plus
+$('sizeInput').onfocus = () => $('sizeInput').select();
+$('sizeInput').oninput = () => {
+  const size = Number($('sizeInput').value);
+  // Apply once the number is in range, so typing "24" is not changed after the "2"
+  if (size >= 8 && size <= 80) { setBox({ size }); boxesChanged(); }
+};
+$('sizeInput').onchange = () => {
+  const b = chosenBox();
+  if (!b) return;
+  if ($('sizeInput').value !== '') setBox({ size: Number($('sizeInput').value) });
+  $('sizeInput').value = Math.round(b.size);
+  boxesChanged();
+};
+$('sizeInput').onkeydown = e => { if (e.key === 'Enter') $('sizeInput').blur(); };
+document.querySelectorAll('[data-step]').forEach(btn => btn.onclick = () => {
+  setBox({ size: Math.round(chosenBox().size) + Number(btn.dataset.step) });
+  $('sizeInput').value = Math.round(chosenBox().size);
+  boxesChanged();
+});
+$('typeBox').onclick = () => typeIn(chosenBox());
+$('doneBox').onclick = () => { deselect(); save(); };
+$('copyBox').onclick = () => {
+  const b = chosenBox(), copy = tidy({ ...b, id: uid(), x: b.x + 4, y: b.y + 5 });
+  currentNote().boxes.push(copy);
+  deselect();
+  renderBoxes();
+  select(copy);
+  boxesChanged();
+};
+$('frontBox').onclick = () => {
+  const n = currentNote(), b = chosenBox();
+  n.boxes = n.boxes.filter(x => x !== b).concat(b);
+  $('layer').append(boxEl(b));
+  boxesChanged();
+};
+$('removeBox').onclick = () => {
+  const n = currentNote(), b = chosenBox();
+  boxEl(b).remove();
+  n.boxes = n.boxes.filter(x => x !== b);
+  selected = null;
+  showPanel();
+  boxesChanged();
+};
+
+function applyBg(n) {
+  const sheet = $('editor'), picture = pictureOf(n), plain = BGS.some(b => b[0] && b[0] === n.bg);
+  if (plain) sheet.dataset.bg = n.bg;
+  else delete sheet.dataset.bg;
+  sheet.classList.toggle('art', !!picture);
+  // A custom page color, with light or dark writing so it stays readable
+  sheet.removeAttribute('style');
+  if (premium && n.bg === 'color' && /^#[0-9a-f]{6}$/i.test(n.bgColor)) {
+    const [r, g, b] = [1, 3, 5].map(i => parseInt(n.bgColor.slice(i, i + 2), 16));
+    const light = r * 0.299 + g * 0.587 + b * 0.114 > 140;
+    const look = { '--bg': n.bgColor, '--card': light ? '#ffffff' : '#1c1c1e', '--text': light ? '#111111' : '#ffffff',
+      '--sub': light ? '#444444' : '#dddddd', '--accent': light ? '#333333' : '#ffffff', '--danger': light ? '#a00010' : '#ffb4ab' };
+    Object.entries(look).forEach(([k, v]) => sheet.style.setProperty(k, v));
+    sheet.style.color = 'var(--text)';
+  }
+  selected = null;
+  showPanel();
+  $('addText').hidden = !picture;
+  $('noteFont').hidden = !!picture;
+  fontOptions($('noteFont'), n.font);
+  showNoteFont(n);
+  $('stage').removeAttribute('style');
+  $('layer').replaceChildren();
+  if (picture) {
+    $('stage').style.backgroundImage = 'url("' + picture + '")';
+    renderBoxes();
+    requestAnimationFrame(sizeStage);
+  } else {
+    $('body').innerHTML = clean(n.html || fromOld(n));
+    markBlank();
+  }
+}
+function setBg(n, bg, photoData) {
+  n.bg = bg;
+  if (photoData) n.bgPhoto = photoData;
+  else if (bg !== 'photo') delete n.bgPhoto;
+  const art = artOf(n);
+  if (art) { data.accent = art.color; applyAccent(); }
+  n.updated = Date.now();
+  applyBg(n);
+  renderPicker();
+  return save();
+}
+async function needPremium() {
+  if (!await ask('This is a Premium feature. Open the Premium page?')) return;
+  closeNote();
+  showTab('premium');
+}
+function renderPicker() {
+  const n = currentNote(), lockText = premium ? '' : ' (Premium)';
+  const plain = BGS.map(([id, name]) => {
+    const b = el('button', name, (n.bg || '') === id ? 'on' : '');
+    if (id) b.dataset.bg = id;
+    b.onclick = () => setBg(n, id);
+    return b;
+  });
+  const own = el('button', 'My photo' + lockText, n.bg === 'photo' ? 'on' : '');
+  own.onclick = () => premium ? $('bgFile').click() : needPremium();
+  const custom = el('button', 'Custom color' + lockText, n.bg === 'color' ? 'on' : '');
+  custom.onclick = () => {
+    if (!premium) return needPremium();
+    $('bgColor').value = /^#[0-9a-f]{6}$/i.test(n.bgColor) ? n.bgColor : '#fff3e0';
+    $('bgColor').click();
+  };
+  const themed = ART.map(t => {
+    const b = el('button', '', 'art' + (n.bg === 'art-' + t.id ? ' on' : ''));
+    b.style.backgroundImage = 'url("' + t.image + '")';
+    b.setAttribute('aria-label', t.name + lockText);
+    b.append(el('span', premium ? t.name : 'Premium'));
+    b.onclick = () => premium ? setBg(n, 'art-' + t.id) : needPremium();
+    return b;
+  });
+  $('bgPicker').replaceChildren(...plain, custom, own, ...themed);
+}
+$('bgBtn').onclick = () => { $('colorPicker').hidden = $('comboPicker').hidden = true; renderPicker(); $('bgPicker').hidden = !$('bgPicker').hidden; };
+$('bgFile').onchange = e => {
+  const file = e.target.files[0], n = currentNote();
+  e.target.value = '';
+  if (premium && file && n) shrinkPhoto(file, 1000, false, picture => setBg(n, 'photo', picture));
+};
+
+// Resize on rotation only, so the phone keyboard does not shrink the picture
+let screenWidth = innerWidth;
+addEventListener('resize', () => { if (innerWidth !== screenWidth) { screenWidth = innerWidth; sizeStage(); } });
+
+// Shrinks a chosen photo so it takes less browser storage
+function shrinkPhoto(file, max, square, done) {
+  const img = new Image(), url = URL.createObjectURL(file);
+  img.onload = () => {
+    const c = el('canvas'), side = Math.min(img.width, img.height);
+    const sw = square ? side : img.width, sh = square ? side : img.height;
+    const scale = square ? max / side : Math.min(1, max / Math.max(sw, sh));
+    c.width = Math.round(sw * scale);
+    c.height = Math.round(sh * scale);
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, c.width, c.height);
+    ctx.drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, 0, 0, c.width, c.height);
+    URL.revokeObjectURL(url);
+    done(c.toDataURL('image/jpeg', 0.7));
+  };
+  img.onerror = () => { URL.revokeObjectURL(url); tell('That photo could not be opened.'); };
+  img.src = url;
+}
+
+function closeNote() {
+  deselect();
+  const n = currentNote();
+  if (n && !n.title.trim() && !n.body.trim()) data.notes = data.notes.filter(x => x !== n);
+  save();
+  $('editor').hidden = true;
+  renderAll();
+}
+$('doneNote').onclick = closeNote;
+$('pinNote').onclick = () => {
+  const n = currentNote();
+  n.pinned = !n.pinned;
+  $('pinNote').textContent = n.pinned ? 'Unpin' : 'Pin';
+  save();
+};
+$('delNote').onclick = async () => {
+  if (!await ask('Delete this note?')) return;
+  currentNote().deleted = Date.now();
+  closeNote();
+};
+function fillSubjects() {
+  const all = data.classes.map(c => c.subject).concat(data.notes.map(n => n.folder)).filter(Boolean);
+  $('subjects').replaceChildren(...[...new Set(all)].map(v => new Option(v)));
+}
+/* ---------- Schedule ---------- */
+$('yesBtn').onclick = () => reply(true);
+$('noBtn').onclick = () => reply(false);
+const form = $('classForm'), f = form.elements;
+DAYS.forEach((d, i) => f.day.add(new Option(d, i)));
+function time12(t) {
+  const [h, m] = t.split(':').map(Number);
+  return (h % 12 || 12) + ':' + String(m).padStart(2, '0') + (h < 12 ? ' AM' : ' PM');
+}
+function renderSchedule() {
+  $('days').replaceChildren(...DAYS.map((d, i) => {
+    const b = el('button', d.slice(0, 3), (i === day ? 'on ' : '') + (i === today ? 'today' : ''));
+    b.onclick = () => { day = i; renderSchedule(); };
+    return b;
+  }));
+  $('days').hidden = week;
+  $('dayMode').className = week ? '' : 'on';
+  $('weekMode').className = week ? 'on' : '';
+  const list = $('classList');
+  list.replaceChildren();
+  (week ? DAYS.map((d, i) => i) : [day]).forEach(i => {
+    const items = classesOn(i);
+    if (week && !items.length) return;
+    list.append(el('h2', DAYS[i] + (i === today ? ' · Today' : '')));
+    if (items.length) list.append(group(items.map(classRow)));
+    else list.append(el('p', 'No classes. Tap + to add one.', 'empty'));
+  });
+  if (!list.children.length) list.append(el('p', 'No classes yet. Tap + to add one.', 'empty'));
+}
+let week = false;
+$('dayMode').onclick = () => { week = false; renderSchedule(); };
+$('weekMode').onclick = () => { week = true; renderSchedule(); };
+const classesOn = i => data.classes.filter(c => c.day === i).sort((a, b) => a.start.localeCompare(b.start));
+const classRow = c => row(c.subject,
+  [time12(c.start) + ' – ' + time12(c.end), c.room, c.teacher].filter(Boolean).join(' · '),
+  () => openClass(c), c.color);
+function group(children) { const g = el('div', '', 'group'); g.append(...children); return g; }
+function openClass(c) {
+  form.reset();
+  classId = c ? c.id : null;
+  f.day.value = c ? c.day : day;
+  if (c) ['subject', 'start', 'end', 'room', 'teacher', 'color'].forEach(k => f[k].value = c[k]);
+  $('formTitle').textContent = c ? 'Edit Class' : 'New Class';
+  $('delClass').hidden = !c;
+  fillSubjects();
+  $('classSheet').hidden = false;
+}
+form.onsubmit = async e => {
+  e.preventDefault();
+  const c = { id: classId || uid(), day: Number(f.day.value) };
+  ['subject', 'start', 'end', 'room', 'teacher', 'color'].forEach(k => c[k] = f[k].value.trim());
+  if (!c.subject) return tell('Please enter a subject.');
+  if (c.end <= c.start) return tell('End time must be after start time.');
+  const clash = data.classes.find(x => x.id !== c.id && x.day === c.day && c.start < x.end && c.end > x.start);
+  if (clash && !await ask('This overlaps with ' + clash.subject + '. Save anyway?')) return;
+  data.classes = data.classes.filter(x => x.id !== c.id).concat(c);
+  day = c.day;
+  save();
+  $('classSheet').hidden = true;
+  renderAll();
+};
+$('addClass').onclick = () => openClass();
+$('cancelClass').onclick = () => $('classSheet').hidden = true;
+$('delClass').onclick = async () => {
+  if (!await ask('Delete this class?')) return;
+  data.classes = data.classes.filter(c => c.id !== classId);
+  save();
+  $('classSheet').hidden = true;
+  renderAll();
+};
+
+/* ---------- Assignments and exams ---------- */
+// Whole days from today to a YYYY-MM-DD date
+function daysLeft(date) {
+  const [y, m, d] = date.split('-').map(Number), now = new Date();
+  return Math.round((Date.UTC(y, m - 1, d) - Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())) / 864e5);
+}
+const plural = n => n + (n === 1 ? ' day' : ' days');
+const byDate = (a, b) => a.date.localeCompare(b.date);
+function taskRow(t) {
+  const n = daysLeft(t.date);
+  const line = el('div', '', 'line' + (t.done ? ' done' : n < 0 ? ' late' : ''));
+  const c = el('input');
+  c.type = 'checkbox';
+  c.checked = !!t.done;
+  c.setAttribute('aria-label', 'Done: ' + t.name);
+  c.onchange = () => { t.done = c.checked; save(); renderAll(); };
+  const when = t.done ? 'Done' : n < 0 ? 'Overdue by ' + plural(-n) : n === 0 ? 'Due today' : n === 1 ? 'Due tomorrow' : 'Due in ' + plural(n);
+  line.append(c, row(t.name, [when, t.date, t.subject].filter(Boolean).join(' · '), () => openItem('tasks', t)));
+  return line;
+}
+function examRow(x) {
+  const n = daysLeft(x.date);
+  const when = n < 0 ? 'Finished' : n === 0 ? 'Today!' : plural(n) + ' left';
+  return row(x.name, [when, x.date, x.subject].filter(Boolean).join(' · '), () => openItem('exams', x));
+}
+function fill(id, sections, emptyText) {
+  const list = $(id);
+  list.replaceChildren();
+  sections.forEach(([title, rows]) => { if (rows.length) list.append(el('h2', title), group(rows)); });
+  if (!list.children.length) list.append(el('p', emptyText, 'empty'));
+}
+function renderTasks() {
+  const all = [...data.tasks].sort(byDate);
+  fill('taskList', [['To do', all.filter(t => !t.done).map(taskRow)], ['Completed', all.filter(t => t.done).map(taskRow)]],
+    'No assignments yet. Tap + to add one.');
+  const exams = [...data.exams].sort(byDate);
+  fill('examList', [['Upcoming', exams.filter(x => daysLeft(x.date) >= 0).map(examRow)],
+    ['Past', exams.filter(x => daysLeft(x.date) < 0).map(examRow)]], 'No exams yet. Tap + to add one.');
+}
+const itemForm = $('itemForm'), g = itemForm.elements;
+let itemType = 'tasks', itemId = null;
+function openItem(type, item) {
+  itemForm.reset();
+  itemType = type;
+  itemId = item ? item.id : null;
+  if (item) ['name', 'subject', 'date'].forEach(k => g[k].value = item[k] || '');
+  $('itemTitle').textContent = (item ? 'Edit ' : 'New ') + (type === 'tasks' ? 'Assignment' : 'Exam');
+  $('delItem').hidden = !item;
+  fillSubjects();
+  $('itemSheet').hidden = false;
+}
+function closeItem() { $('itemSheet').hidden = true; renderAll(); }
+itemForm.onsubmit = e => {
+  e.preventDefault();
+  const old = data[itemType].find(x => x.id === itemId);
+  const item = { ...old, id: itemId || uid(), name: g.name.value.trim(), subject: g.subject.value.trim(), date: g.date.value };
+  if (!item.name) return tell('Please enter a title.');
+  data[itemType] = data[itemType].filter(x => x.id !== item.id).concat(item);
+  save();
+  closeItem();
+};
+$('delItem').onclick = async () => {
+  if (!await ask('Delete this?')) return;
+  data[itemType] = data[itemType].filter(x => x.id !== itemId);
+  save();
+  closeItem();
+};
+$('cancelItem').onclick = closeItem;
+$('addTask').onclick = () => openItem('tasks');
+$('addExam').onclick = () => openItem('exams');
+
+/* ---------- Today and Recently Deleted ---------- */
+function renderToday() {
+  const first = ((data.profile || {}).fullname || '').split(' ')[0];
+  document.querySelector('#todayView h1').textContent = first ? 'Hi, ' + first : 'Today';
+  const now = new Date(), i = (now.getDay() + 6) % 7;
+  const time = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+  const classes = classesOn(i);
+  const current = classes.filter(c => c.start <= time && c.end > time);
+  const next = classes.find(c => c.start > time);
+  fill('todayList', [
+    ['Happening now', current.map(classRow)],
+    ['Next class today', next ? [classRow(next)] : []],
+    ['Due soon and overdue', data.tasks.filter(t => !t.done && daysLeft(t.date) <= 7).sort(byDate).map(taskRow)],
+    ['Next exam', data.exams.filter(x => daysLeft(x.date) >= 0).sort(byDate).slice(0, 1).map(examRow)]
+  ], 'Nothing coming up right now.');
+}
+function renderTrash() {
+  const gone = data.notes.filter(n => n.deleted).sort((a, b) => b.deleted - a.deleted);
+  fill('trashList', [['Deleted notes', gone.map(n => row(n.title || 'New Note',
+    plural(Math.max(1, Math.ceil((n.deleted + 30 * 864e5 - Date.now()) / 864e5))) + ' left', async () => {
+      if (await ask('Recover this note?')) delete n.deleted;
+      else if (await ask('Delete it forever?')) data.notes = data.notes.filter(x => x !== n);
+      else return;
+      save();
+      renderAll();
+    }))]], 'No deleted notes.');
+}
+function renderAll() { renderNotes(); renderSchedule(); renderTasks(); renderToday(); renderTrash(); }
+
+/* ---------- Menu, tabs, theme ---------- */
+function setMenu(open) {
+  $('menu').hidden = !open;
+  $('overlay').hidden = !open;
+  $('menuBtn').setAttribute('aria-expanded', open);
+}
+$('menuBtn').onclick = () => setMenu($('menu').hidden);
+$('overlay').onclick = () => setMenu(false);
+function showTab(tab) {
+  setMenu(false);
+  document.querySelectorAll('[data-tab]').forEach(b => {
+    b.classList.toggle('on', b.dataset.tab === tab);
+    $(b.dataset.tab + 'View').hidden = b.dataset.tab !== tab;
+  });
+  if (tab === 'profile') loadProfile();
+  if (tab === 'premium') renderPremium();
+  if (tab === 'about') renderExamples();
+  if (tab === 'about' && typeof ABOUT_SHOTS !== 'undefined')
+    document.querySelectorAll('[data-shot]').forEach(img => img.src = ABOUT_SHOTS[img.dataset.shot]);
+  renderAll();
+}
+document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => showTab(b.dataset.tab));
+const THEMES = ['auto', 'light', 'dark'];
+let theme = THEMES.includes(read(KEY + '.theme')) ? read(KEY + '.theme') : 'auto';
+function applyTheme() {
+  if (theme === 'auto') delete document.documentElement.dataset.theme;
+  else document.documentElement.dataset.theme = theme;
+  $('themeText').textContent = 'Theme: ' + theme[0].toUpperCase() + theme.slice(1);
+}
+$('themeBtn').onclick = () => {
+  theme = THEMES[(THEMES.indexOf(theme) + 1) % 3];
+  try { localStorage.setItem(KEY + '.theme', theme); } catch (e) {}
+  applyTheme();
+};
+applyTheme();
+
+/* ---------- Premium ---------- */
+const PREMIUM_KEY = {"key_ops":["verify"],"ext":true,"kty":"EC","x":"kkLbtxBau4I6x3l8EbztcoGaEg2FVrvrW9JHSCdsNdk","y":"FthOS0hjch9Owf2SYW6W6VTJaVrRDYfx3WUrScaz4yo","crv":"P-256"};
+let premium = false;
+function deviceId() {
+  let id = read(KEY + '.device');
+  if (!id) {
+    const hex = [...crypto.getRandomValues(new Uint8Array(6))].map(x => x.toString(16).padStart(2, '0')).join('').toUpperCase();
+    id = 'SN-' + hex.match(/.{4}/g).join('-');
+    try { localStorage.setItem(KEY + '.device', id); } catch (e) {}
+  }
+  return id;
+}
+// A code is a signature of this device ID, made with the private code generator
+async function validCode(code) {
+  try {
+    const key = await crypto.subtle.importKey('jwk', PREMIUM_KEY, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']);
+    return await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, key, unb64(code), new TextEncoder().encode('premium:' + deviceId()));
+  } catch (e) { return false; }
+}
+function applyAccent() {
+  if (premium && data.accent) document.documentElement.dataset.accent = data.accent;
+  else delete document.documentElement.dataset.accent;
+}
+function renderPremium() {
+  $('planState').textContent = premium ? 'Premium is unlocked. Thank you!' : 'You are on the Free plan.';
+  $('unlockArea').hidden = premium;
+  $('resetColor').hidden = !(premium && data.accent);
+  if (!premium) $('deviceId').textContent = deviceId();
+}
+$('redeem').onclick = async () => {
+  const code = $('code').value.replace(/\s/g, '');
+  if (!await validCode(code)) return tell('That code does not work for this device ID. Check that you copied all of it.');
+  try { localStorage.setItem(KEY + '.license', code); } catch (e) {}
+  premium = true;
+  $('code').value = '';
+  renderPremium();
+  tell('Premium unlocked!');
+};
+$('copyId').onclick = () => {
+  const select = () => { getSelection().selectAllChildren($('deviceId')); tell('Press and hold the ID to copy it.'); };
+  if (!navigator.clipboard) return select();
+  navigator.clipboard.writeText(deviceId()).then(() => tell('Device ID copied.'), select);
+};
+$('resetColor').onclick = () => { data.accent = ''; applyAccent(); renderPremium(); save(); };
+function addWelcomeNote() {
+  if (data.welcomed) return;
+  const lines = ['Keep your notes, class schedule, assignments and exams in one place.',
+    'Tap <b>+</b> to write a new note, and tap the <b>menu</b> button to explore.',
+    '<b>More background themes and features are coming soon!</b>',
+    'Want Premium? Message us on Telegram:', '@airamstlaurent', '@mariasrvs'];
+  const html = '<div>Welcome to Student Notes!</div>' + lines.map(t => '<div>' + t + '</div>').join('');
+  const box = el('div');
+  box.innerHTML = html;
+  data.notes.push({ id: uid(), title: 'Welcome to Student Notes!', body: textLines(box).slice(1).join('\n'), html, folder: '', pinned: true, updated: Date.now() });
+  data.welcomed = true;
+  save();
+}
+
+/* ---------- Profile ---------- */
+const pf = $('profileForm').elements;
+let photo = '';
+function showPhoto() {
+  $('avatar').style.backgroundImage = photo ? 'url("' + photo + '")' : '';
+  $('avatar').firstElementChild.style.display = photo ? 'none' : '';
+  $('removePhoto').hidden = !photo;
+}
+function loadProfile() {
+  const p = data.profile || {};
+  ['fullname', 'grade', 'school'].forEach(k => pf[k].value = p[k] || '');
+  photo = p.photo || '';
+  showPhoto();
+}
+function storeProfile() {
+  data.profile = { fullname: pf.fullname.value.trim(), grade: pf.grade.value.trim(), school: pf.school.value.trim(), photo };
+  return save();
+}
+$('profileForm').onsubmit = e => {
+  e.preventDefault();
+  storeProfile().then(() => { if (!warned) tell('Profile saved.'); });
+  renderToday();
+};
+$('photoBtn').onclick = () => $('photoFile').click();
+$('removePhoto').onclick = () => { photo = ''; showPhoto(); storeProfile(); };
+// Profile photos are cropped square
+$('photoFile').onchange = e => {
+  const file = e.target.files[0];
+  e.target.value = '';
+  if (file) shrinkPhoto(file, 240, true, picture => { photo = picture; showPhoto(); storeProfile(); });
+};
+
+/* ---------- Passcode lock ---------- */
+const stored = read(SECURE);
+const isNew = !stored;
+let entry = '', first = '', busy = false;
+function showLock() {
+  $('lockText').textContent = !isNew ? 'Enter Passcode' : first ? 'Confirm Passcode' : 'Create a Passcode';
+  $('lockHint').textContent = isNew ? '6–12 digits, then tap the check button. A forgotten passcode cannot be recovered.' : 'Enter your digits, then tap the check button';
+  $('dots').replaceChildren(...Array.from({ length: Math.max(6, entry.length) }, (_, i) => el('i', '', i < entry.length ? 'on' : '')));
+  $('dots').setAttribute('data-count', entry.length);
+  $('okKey').disabled = busy || entry.length < 6;
+}
+function press(k) {
+  if (busy) return;
+  if (k === 'del') entry = entry.slice(0, -1);
+  else if (entry.length < 12) entry += k;
+  $('lockError').textContent = '';
+  showLock();
+}
+['1','2','3','4','5','6','7','8','9','del','0','ok'].forEach(k => {
+  const b = el('button', k.length > 1 ? '' : k, k.length > 1 ? 'plain' : '');
+  b.type = k === 'ok' ? 'submit' : 'button';
+  if (k.length > 1) b.innerHTML = k === 'del'
+    ? '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5h11a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H9l-6-7zM12 9l6 6M18 9l-6 6"/></svg>'
+    : '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.500"/></svg>';
+  if (k === 'ok') b.id = 'okKey';
+  else b.onclick = () => press(k);
+  b.setAttribute('aria-label', k === 'del' ? 'Delete' : k === 'ok' ? 'Enter' : k);
+  $('pad').append(b);
+});
+document.addEventListener('keydown', e => {
+  if ($('lock').hidden) return;
+  if (/^\d$/.test(e.key)) press(e.key);
+  else if (e.key === 'Backspace') press('del');
+  else if (e.key === 'Enter') { e.preventDefault(); $('lockForm').requestSubmit(); }
+});
+showLock();
+$('forgot').hidden = isNew;
+// Keep the app behind the lock screen out of reach until unlocked
+const behind = document.querySelectorAll('body > main, #menuBtn');
+behind.forEach(x => x.inert = true);
+$('lockForm').onsubmit = async e => {
+  e.preventDefault();
+  const code = entry, error = $('lockError');
+  if (busy) return;
+  if (!window.crypto || !crypto.subtle) return error.textContent = 'Open this app using its https:// link.';
+  if (!/^\d{6,12}$/.test(code)) return error.textContent = 'Use 6 to 12 digits.';
+  if (isNew && !first) { first = code; entry = ''; return showLock(); }
+  if (isNew && code !== first) {
+    first = entry = '';
+    showLock();
+    return error.textContent = 'Passcodes did not match. Try again.';
+  }
+  busy = true;
+  showLock();
+  error.textContent = '';
+  try {
+    if (isNew) {
+      const old = read(KEY);   // notes saved by the earlier version
+      if (old) data = normalize(JSON.parse(old));
+      salt = crypto.getRandomValues(new Uint8Array(16));
+      cryptoKey = await makeKey(code);
+      await write();
+      localStorage.removeItem(KEY);
+    } else {
+      const saved = JSON.parse(stored);
+      salt = unb64(saved.salt);
+      cryptoKey = await makeKey(code);
+      const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(saved.iv) }, cryptoKey, unb64(saved.box));
+      data = normalize(JSON.parse(new TextDecoder().decode(plain)));
+    }
+    first = '';
+    premium = await validCode(read(KEY + '.license') || '');
+    addWelcomeNote();
+    applyAccent();
+    $('lock').hidden = true;
+    behind.forEach(x => x.inert = false);
+    showTab('today');
+  } catch (err) {
+    cryptoKey = null;
+    error.textContent = isNew ? 'Could not set up. Check that your browser allows saving.' : 'Wrong passcode.';
+  }
+  busy = false;
+  entry = '';
+  showLock();
+};
+$('forgot').onclick = async () => {
+  if (!await ask('Erase ALL notes, schedule, assignments and exams on this device?')) return;
+  if (!await ask('This cannot be undone. Erase now?')) return;
+  localStorage.removeItem(SECURE);
+  localStorage.removeItem(KEY);
+  location.reload();
+};
+// Reloading clears the unlocked data from the page
+const lockNow = () => queue.then(() => location.reload());
+$('lockBtn').onclick = lockNow;
+let hiddenAt = 0;
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) hiddenAt = Date.now();
+  else if (cryptoKey && Date.now() - hiddenAt > 60000) {
+    $('lock').hidden = false;   // cover the screen right away
+    lockNow();
+  } else if (cryptoKey) renderToday();
+});
+setInterval(() => { if (cryptoKey) renderToday(); }, 30000);
+
+/* ---------- Offline ---------- */
+if ('serviceWorker' in navigator && location.protocol !== 'file:')
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>
